@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="sd" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#06382f">
+<title>Gorchani Petroleum Service</title>
+
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+
+<style>
+/* ---------- Theme ---------- */
+:root {
+  --brand: #06382f;
+  --brand-2: #0d6b55;
+  --gold: #e9b949;
+  --bg: #eef3f1;
+  --card: #fff;
+  --ink: #12231f;
+  --muted: #5d6f6a;
+  --line: #dde6e3;
+  --field: #f6f9f8;
+  --petrol: #0a7d55;
+  --petrol-soft: #e6f5ee;
+  --diesel: #a85d00;
+  --diesel-soft: #fdf1de;
+  --danger: #b3261e;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+body {
+  font-family: system-ui, -apple-system, Roboto, "Noto Sans Arabic", sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  line-height: 1.4;
+}
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; border: 0; }
+button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+[hidden] { display: none !important; }
+
+/* ---------- Splash ---------- */
+.splash {
+  position: fixed; inset: 0; z-index: 50;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; padding: 28px; overflow-y: auto;
+  color: #fff;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' fill='none' stroke='%23ffffff' stroke-opacity='.06'%3E%3Cpath d='M21 21h30v30H21zM36 15l21 21-21 21-21-21z'/%3E%3C/svg%3E"),
+    radial-gradient(circle at 50% 30%, #12705a, #06382f 55%, #031f1a);
+  transition: opacity .6s ease, visibility .6s, transform .6s ease;
+}
+.splash.done { opacity: 0; visibility: hidden; transform: scale(1.04); }
+.splash > * { animation: rise .8s ease both; }
+.bismillah {
+  font-family: "Noto Naskh Arabic", "Amiri", "Scheherazade New", serif;
+  font-size: clamp(30px, 9vw, 44px); line-height: 1.9; color: var(--gold);
+  text-shadow: 0 2px 14px #0006;
+}
+.rule { width: 130px; height: 1px; margin: 14px 0 26px; background: linear-gradient(90deg, transparent, var(--gold), transparent); }
+.logo {
+  width: 78px; height: 78px; border-radius: 24px; display: grid; place-items: center;
+  background: #ffffff14; border: 1px solid #ffffff33; margin-bottom: 20px; animation-delay: .15s;
+}
+.splash h1 { font-size: clamp(27px, 8vw, 38px); line-height: 1.2; max-width: 11em; animation-delay: .25s; }
+.splash .owner { margin-top: 12px; font-size: 15px; color: #cfe6de; animation-delay: .35s; }
+.enter {
+  margin-top: 36px; min-height: 50px; padding: 0 34px; border-radius: 30px;
+  background: var(--gold); color: #2b1d00; font-weight: 700; animation-delay: .45s;
+}
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+
+/* ---------- App bar ---------- */
+header {
+  background: linear-gradient(140deg, var(--brand), var(--brand-2));
+  color: #fff; padding: calc(16px + env(safe-area-inset-top)) 16px 46px;
+  border-radius: 0 0 26px 26px;
+}
+.bar { max-width: 560px; margin: auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.bar h1 { font-size: 18px; line-height: 1.3; }
+.bar p { font-size: 12.5px; color: #c4ded5; }
+.lang {
+  flex: none; min-height: 40px; min-width: 76px; padding: 0 14px; border-radius: 20px;
+  background: #ffffff1f; color: #fff; border: 1px solid #ffffff40; font-weight: 600;
+}
+
+/* ---------- Layout and cards ---------- */
+main { max-width: 560px; margin: -30px auto 0; padding: 0 12px calc(110px + env(safe-area-inset-bottom)); }
+.card {
+  background: var(--card); border-radius: 18px; padding: 15px; margin-bottom: 12px;
+  border: 1px solid var(--line); box-shadow: 0 6px 18px #06382f12;
+}
+.card h2 { font-size: 15px; margin-bottom: 11px; display: flex; align-items: center; gap: 8px; }
+.dot { width: 10px; height: 10px; border-radius: 50%; background: var(--brand-2); }
+.pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+.field { min-width: 0; display: flex; flex-direction: column; justify-content: flex-end; }
+.field label { font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 5px; }
+input {
+  width: 100%; min-height: 48px; padding: 8px 12px; border-radius: 12px;
+  border: 1.5px solid var(--line); background: var(--field);
+  font-size: 18px; font-weight: 600; direction: ltr; text-align: start;
+  font-variant-numeric: tabular-nums; -moz-appearance: textfield; appearance: textfield;
+}
+input::-webkit-inner-spin-button { -webkit-appearance: none; }
+input::placeholder { font-size: 14px; font-weight: 400; color: #8b9a96; }
+input:focus { outline: none; border-color: var(--brand-2); background: #fff; box-shadow: 0 0 0 3px #0d6b5526; }
+input.bad { border-color: var(--danger); background: #fdf0ef; }
+
+.save { width: 100%; min-height: 44px; margin-top: 11px; border-radius: 12px; background: var(--petrol-soft); color: var(--brand); font-weight: 700; }
+.note { font-size: 11.5px; color: var(--muted); text-align: center; margin-top: 7px; }
+
+/* ---------- Fuel cards ---------- */
+.fuel { --c: var(--petrol); --soft: var(--petrol-soft); border-top: 4px solid var(--c); }
+.fuel.diesel { --c: var(--diesel); --soft: var(--diesel-soft); }
+.fuel .dot { background: var(--c); }
+.sold {
+  margin-top: 8px; background: var(--soft); border-radius: 12px; padding: 9px 12px;
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 10px;
+}
+.sold > div + div { border-inline-start: 1px solid #00000018; padding-inline-start: 10px; }
+.sold span { display: block; font-size: 11.5px; color: var(--muted); }
+.sold b { display: block; font-size: 17px; color: var(--c); overflow-wrap: anywhere; }
+.msg { font-size: 12.5px; font-weight: 600; color: var(--danger); margin-top: 8px; }
+
+/* ---------- Cash entries ---------- */
+.entry { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 10px; align-items: end; }
+.entry + .entry { margin-top: 11px; }
+.sign { height: 48px; border-radius: 12px; display: grid; place-items: center; font-size: 22px; font-weight: 700; background: var(--petrol-soft); color: var(--petrol); }
+.sign.minus { background: #fdeceb; color: var(--danger); }
+
+/* ---------- Summary ---------- */
+.row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 6px 0; font-size: 14px; }
+.row span { color: var(--muted); }
+.row b { text-align: end; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.row.total { border-block: 1px dashed #b8c7c2; margin-block: 5px; padding-block: 10px; }
+.final-box { margin-top: 10px; padding: 16px 12px; border-radius: 16px; text-align: center; color: #fff; background: linear-gradient(140deg, var(--brand), var(--brand-2)); }
+.final-box span { font-size: 12.5px; color: #cfe6de; }
+.final-box b { display: block; font-size: clamp(24px, 8vw, 32px); overflow-wrap: anywhere; }
+.reset { width: 100%; min-height: 48px; border-radius: 14px; background: #fff; color: var(--danger); border: 1.5px solid #f0c9c6; font-weight: 700; }
+
+/* ---------- Sticky total ---------- */
+.dock {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
+  padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
+  background: #eef3f1f2; border-top: 1px solid var(--line);
+}
+.dock button {
+  width: 100%; max-width: 536px; margin: auto; min-height: 60px; padding: 8px 18px; border-radius: 18px;
+  display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  background: var(--brand); color: #fff; text-align: start;
+}
+.dock span { font-size: 12px; color: #c4ded5; }
+.dock b { font-size: 20px; color: var(--gold); text-align: end; overflow-wrap: anywhere; }
+
+/* ---------- Toast and confirm dialog ---------- */
+.toast {
+  position: fixed; left: 16px; right: 16px; bottom: 90px; z-index: 20; margin: auto; max-width: 420px;
+  padding: 13px 16px; border-radius: 14px; text-align: center; font-size: 14px; font-weight: 600;
+  background: var(--ink); color: #fff; box-shadow: 0 8px 24px #0004;
+}
+.toast.error { background: var(--danger); }
+.overlay { position: fixed; inset: 0; z-index: 30; background: #021a1599; display: flex; align-items: flex-end; justify-content: center; padding: 12px; }
+.sheet { background: #fff; width: 100%; max-width: 440px; border-radius: 22px; padding: 20px; }
+.sheet p { font-weight: 600; margin-bottom: 16px; text-align: center; }
+.sheet .pair button { min-height: 48px; border-radius: 12px; font-weight: 700; background: var(--bg); }
+.sheet .pair #confirmYes { background: var(--danger); color: #fff; }
+
+/* ---------- Dashboard ---------- */
+header { padding: calc(12px + env(safe-area-inset-top)) 12px 24px; border-radius: 0 0 40px 40px; border-bottom: 3px solid var(--gold); box-shadow: 0 8px 20px #06382f33; }
+.dash { max-width: 536px; margin: auto; }
+.bar { align-items: flex-start; }
+.brand { display: flex; gap: 10px; align-items: center; min-width: 0; }
+.brand > div { min-width: 0; overflow-wrap: anywhere; }
+.badge { flex: none; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: #ffffff17; color: var(--gold); }
+.bar h1 { font-size: 16px; }
+.tools { display: flex; flex-direction: column; gap: 6px; flex: none; }
+.lang { min-height: 34px; min-width: 68px; font-size: 13px; }
+.clock { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 10px; margin-top: 10px; padding: 8px 12px; border-radius: 12px; background: #00000030; }
+.clock span { font-size: 12.5px; color: #d5ebe3; }
+.clock b { font-size: 21px; font-variant-numeric: tabular-nums; letter-spacing: .5px; }
+.rates { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+.rate { min-width: 0; padding: 7px 12px; border-radius: 12px; background: #fff; color: var(--ink); text-align: start; border-inline-start: 4px solid var(--petrol); }
+.rate.diesel { border-inline-start-color: var(--diesel); }
+.rate span { display: block; font-size: 11.5px; color: var(--muted); }
+.rate b { display: block; font-size: 16px; overflow-wrap: anywhere; }
+.cashier-label { font-size: 11.5px; color: #c4ded5; margin: 10px 2px 4px; }
+.toggle { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 14px; background: #00000030; }
+.toggle button { min-width: 0; min-height: 42px; padding: 4px 8px; border-radius: 11px; background: transparent; color: #d5ebe3; font-weight: 700; overflow-wrap: anywhere; transition: background .2s, color .2s; }
+.toggle button[aria-pressed="true"] { background: var(--gold); color: #2b1d00; }
+
+html[dir="ltr"] .proprietor { text-align: left; }
+
+/* ---------- Totalizer container ---------- */
+main { margin-top: 12px; }
+.meters { border: 2px solid var(--brand-2); border-radius: 22px; padding: 8px; margin-bottom: 12px; background: #dfeae6; }
+.meters > h2 { font-size: 14px; text-align: center; color: var(--brand); padding: 2px 0 8px; }
+.meters .card { margin: 0; box-shadow: none; padding: 12px; }
+.meters .card + .card { margin-top: 8px; }
+.meters h3 { font-size: 15px; display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.pump { width: 32px; height: 32px; padding: 6px; border-radius: 10px; background: var(--soft); color: var(--c); }
+.field label { font-size: 12.5px; }
+
+/* ---------- Result board ---------- */
+#summary { background: #fff6dc; border: 2px solid #dcb14a; }
+#summary h2 { justify-content: center; border-bottom: 1px solid #e6cf93; padding-bottom: 9px; }
+.sale { padding: 8px 12px; border-radius: 12px; background: #fffdf6; border-inline-start: 4px solid var(--petrol); }
+.sale.diesel { border-inline-start-color: var(--diesel); margin-top: 12px; }
+.sale div { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; font-size: 13px; color: var(--muted); }
+.sale div b { color: var(--ink); font-size: 23px; font-weight: 800; }
+.sale > b { display: block; font-size: 17px; font-weight: 500; text-align: start; overflow-wrap: anywhere; }
+.sale > b[dir="ltr"] { direction: ltr; }
+html[dir="rtl"] .sale > b { text-align: right; }
+#summary .row.total { border-color: #cfae5c; margin-top: 10px; }
+.on { display: block; margin-top: 2px; font-size: 10.5px; color: #cfe6de; }
+.msg.hint { color: var(--muted); }
+.pending { display: block; font-size: 12px; font-weight: 700; color: var(--gold); }
+.by { display: block; margin-top: 5px; font-size: 12px; color: #cfe6de; overflow-wrap: anywhere; }
+
+/* ---------- Welcome ---------- */
+.panel { width: 100%; max-width: 380px; margin: auto; padding: 22px 18px; border-radius: 26px; background: #ffffff10; border: 1px solid #ffffff2b; box-shadow: 0 20px 50px #0005; }
+.panel .bismillah { font-size: clamp(26px, 7.5vw, 34px); }
+.panel .rule { margin: 8px auto 18px; }
+.panel .logo { margin: 0 auto 16px; animation: float 3s ease-in-out infinite; }
+.panel h1 { margin: auto; font-size: clamp(25px, 7.5vw, 32px); }
+.panel .owner { overflow-wrap: anywhere; }
+.panel .enter { width: 100%; margin-top: 26px; position: relative; overflow: hidden; transition: transform .15s; }
+.enter:active { transform: scale(.97); }
+.enter i { position: absolute; left: 0; bottom: 0; height: 4px; width: 100%; background: #06382f66; transform-origin: left; animation: load 6s linear both; }
+@keyframes load { from { transform: scaleX(0); } }
+@keyframes float { 50% { transform: translateY(-6px); } }
+
+/* ---------- Settings ---------- */
+.settings { max-height: 100%; overflow-y: auto; }
+.settings h2 { font-size: 17px; margin-bottom: 12px; }
+.settings .field { margin-bottom: 10px; }
+.settings input[type="text"] { direction: inherit; font-size: 16px; }
+.settings .pair button { min-height: 48px; border-radius: 12px; font-weight: 700; background: var(--bg); }
+.settings .pair button[type="submit"] { background: var(--brand); color: #fff; }
+.settings .error { color: var(--danger); font-size: 13px; font-weight: 600; margin-bottom: 10px; }
+
+@media (max-width: 340px) {
+  .card { padding: 11px; }
+  input { font-size: 16px; padding-inline: 8px; }
+  .sold b { font-size: 15px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, .splash { animation: none !important; transition: none !important; }
+}
+</style>
+</head>
+<body>
+
+<!-- ========== Welcome screen ========== -->
+<div class="splash" id="splash">
+  <div class="panel">
+    <div class="bismillah" lang="ar" dir="rtl">بِسْمِ ٱللَّٰهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>
+    <div class="rule"></div>
+    <div class="logo" style="color:#e9b949"><svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class=""><path d="M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M3 21h12M6.5 7h5v4h-5zM14 12h1.5a1.5 1.5 0 0 1 1.5 1.5V17a1.5 1.5 0 0 0 3 0V9l-3-3"/></svg></div>
+    <h1 data-pump dir="auto">Gorchani Petroleum Service</h1>
+    <p class="owner" dir="rtl">پروپرائيٽر: <bdi data-owner></bdi></p>
+    <button type="button" class="enter" id="enterBtn"><span data-en="Start / Continue →" data-sd="شروع ڪريو / اڳتي وڌو ←">شروع ڪريو / اڳتي وڌو ←</span><i></i></button>
+  </div>
+</div>
+
+<!-- ========== Calculator ========== -->
+<header>
+  <div class="dash">
+    <div class="bar">
+      <div class="brand">
+        <div class="badge"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class=""><path d="M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M3 21h12M6.5 7h5v4h-5zM14 12h1.5a1.5 1.5 0 0 1 1.5 1.5V17a1.5 1.5 0 0 0 3 0V9l-3-3"/></svg></div>
+        <div>
+          <h1 data-pump dir="auto"></h1>
+          <p class="proprietor" dir="rtl">پروپرائيٽر: <bdi data-owner></bdi></p>
+        </div>
+      </div>
+      <div class="tools">
+        <button type="button" class="lang" id="langButton">English</button>
+        <button type="button" class="lang" id="settingsBtn" data-en="⚙ Edit" data-sd="⚙ سيٽنگ">⚙ سيٽنگ</button>
+      </div>
+    </div>
+    <div class="clock"><span id="today"></span><b id="time" dir="ltr"></b></div>
+    <div class="rates">
+      <button type="button" class="rate" data-open><span data-en="Petrol Rate (Rs/L)" data-sd="پيٽرول جو اگهه (روپيا/ليٽر)"></span><b id="showPetrolRate" dir="auto"></b></button>
+      <button type="button" class="rate diesel" data-open><span data-en="Diesel Rate (Rs/L)" data-sd="ڊيزل جو اگهه (روپيا/ليٽر)"></span><b id="showDieselRate" dir="auto"></b></button>
+    </div>
+    <p class="cashier-label" data-en="Cashier on duty" data-sd="ڊيوٽي تي ڪيشيئر"></p>
+    <div class="toggle" role="group">
+      <button type="button" id="cashier0" dir="auto"></button>
+      <button type="button" id="cashier1" dir="auto"></button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="meters">
+  <h2 data-en="Totalizer Readings" data-sd="ٽوٽلائيزر ريڊنگون"></h2>
+
+  <!-- Petrol -->
+  <section class="card fuel petrol">
+    <h3><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="pump"><path d="M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M3 21h12M6.5 7h5v4h-5zM14 12h1.5a1.5 1.5 0 0 1 1.5 1.5V17a1.5 1.5 0 0 0 3 0V9l-3-3"/></svg><span data-en="Petrol Totalizer" data-sd="پيٽرول ٽوٽلائيزر">پيٽرول ٽوٽلائيزر</span></h3>
+    <div class="pair">
+      <div class="field">
+        <label for="petrolOld" data-en="Previous Totalizer" data-sd="پراڻو ٽوٽلائيزر">Previous Totalizer</label>
+        <input type="number" id="petrolOld" inputmode="decimal" step="any" min="0" placeholder="0">
+      </div>
+      <div class="field">
+        <label for="petrolNew" data-en="New Totalizer" data-sd="نئون ٽوٽلائيزر">New Totalizer</label>
+        <input type="number" id="petrolNew" inputmode="decimal" step="any" min="0" placeholder="0">
+      </div>
+    </div>
+    <div class="sold">
+      <div><span data-en="Fuel Sold" data-sd="وڪرو ٿيل فيول">Fuel Sold</span><b id="petrolLitres" dir="ltr">0.00 L</b></div>
+      <div><span data-en="Sold Fuel Amount" data-sd="وڪري جي رقم">Sold Fuel Amount</span><b id="petrolAmount" dir="ltr">Rs. 0.00</b></div>
+    </div>
+    <p class="msg" id="petrolMsg" hidden></p>
+  </section>
+
+  <!-- Diesel -->
+  <section class="card fuel diesel">
+    <h3><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="pump"><path d="M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M3 21h12M6.5 7h5v4h-5zM14 12h1.5a1.5 1.5 0 0 1 1.5 1.5V17a1.5 1.5 0 0 0 3 0V9l-3-3"/></svg><span data-en="Diesel Totalizer" data-sd="ڊيزل ٽوٽلائيزر">ڊيزل ٽوٽلائيزر</span></h3>
+    <div class="pair">
+      <div class="field">
+        <label for="dieselOld" data-en="Previous Totalizer" data-sd="پراڻو ٽوٽلائيزر">Previous Totalizer</label>
+        <input type="number" id="dieselOld" inputmode="decimal" step="any" min="0" placeholder="0">
+      </div>
+      <div class="field">
+        <label for="dieselNew" data-en="New Totalizer" data-sd="نئون ٽوٽلائيزر">New Totalizer</label>
+        <input type="number" id="dieselNew" inputmode="decimal" step="any" min="0" placeholder="0">
+      </div>
+    </div>
+    <div class="sold">
+      <div><span data-en="Fuel Sold" data-sd="وڪرو ٿيل فيول">Fuel Sold</span><b id="dieselLitres" dir="ltr">0.00 L</b></div>
+      <div><span data-en="Sold Fuel Amount" data-sd="وڪري جي رقم">Sold Fuel Amount</span><b id="dieselAmount" dir="ltr">Rs. 0.00</b></div>
+    </div>
+    <p class="msg" id="dieselMsg" hidden></p>
+  </section>
+
+  </div>
+
+  <!-- Cash entries -->
+  <section class="card">
+    <h2><i class="dot"></i><span data-en="Cash Entries" data-sd="ڪيش داخلا">Cash Entries</span></h2>
+    <div class="entry">
+      <div class="sign" aria-hidden="true">+</div>
+      <div class="field">
+        <label for="recovery" data-en="Credit Recovery: Money Received Today (Rs.)" data-sd="وصولي: اڄ وصول ٿيل رقم (روپيا)">Credit Recovery: Money Received Today (Rs.)</label>
+        <input type="number" id="recovery" inputmode="decimal" step="any" min="0" placeholder="0.00">
+      </div>
+    </div>
+    <div class="entry">
+      <div class="sign minus" aria-hidden="true">−</div>
+      <div class="field">
+        <label for="credit" data-en="Today's Credit Fuel Amount (Rs.)" data-sd="اڄوڪي اوڌاري جي رقم (روپيا)">Today's Credit Fuel Amount (Rs.)</label>
+        <input type="number" id="credit" inputmode="decimal" step="any" min="0" placeholder="0.00">
+      </div>
+    </div>
+    <div class="entry">
+      <div class="sign minus" aria-hidden="true">−</div>
+      <div class="field">
+        <label for="expense" data-en="Daily Expenditure (Rs.)" data-sd="اڄوڪو خرچ (روپيا)">Daily Expenditure (Rs.)</label>
+        <input type="number" id="expense" inputmode="decimal" step="any" min="0" placeholder="0.00">
+      </div>
+    </div>
+  </section>
+
+  <!-- Summary -->
+  <section class="card" id="summary">
+    <h2><i class="dot"></i><span data-en="Cash Calculation" data-sd="ڪيش جو حساب">Cash Calculation</span></h2>
+    <div class="sale petrol">
+      <div><span data-en="Petrol sold" data-sd="وڪرو ٿيل پيٽرول">وڪرو ٿيل پيٽرول</span><b id="sumPetrolLitres" dir="ltr"></b></div>
+    </div>
+    <div class="sale diesel">
+      <div><span data-en="Diesel sold" data-sd="وڪرو ٿيل ڊيزل">وڪرو ٿيل ڊيزل</span><b id="sumDieselLitres" dir="ltr"></b></div>
+    </div>
+    <div class="row total"><span data-en="Total Fuel Sales" data-sd="فيول جو ڪل وڪرو">Total Fuel Sales</span><b id="totalSales" dir="ltr"></b></div>
+    <div class="row"><span data-en="Credit Recovery (+)" data-sd="وصولي (+)">Credit Recovery (+)</span><b id="recoveryResult" dir="ltr"></b></div>
+    <div class="row"><span data-en="Today's Credit Fuel (−)" data-sd="اڄوڪي اوڌاري (−)">Today's Credit Fuel (−)</span><b id="creditResult" dir="ltr"></b></div>
+    <div class="row"><span data-en="Daily Expenditure (−)" data-sd="اڄوڪو خرچ (−)">Daily Expenditure (−)</span><b id="expenseResult" dir="ltr"></b></div>
+    <div class="final-box">
+      <span data-en="FINAL CASH TO SUBMIT" data-sd="جمع ڪرائڻ لاءِ آخري ڪيش">FINAL CASH TO SUBMIT</span>
+      <b id="finalCash" dir="auto">Rs. 0.00</b>
+      <small class="pending" id="pending" hidden></small>
+      <small class="by"><span data-en="Submitted by:" data-sd="ڪيش جمع ڪرائيندڙ:"></span> <bdi id="submittedBy"></bdi></small>
+      <small class="on" id="resultDate"></small>
+    </div>
+  </section>
+
+  <button type="button" class="reset" id="resetBtn" data-en="Reset Daily Entries" data-sd="روزاني داخلا صاف ڪريو">Reset Daily Entries</button>
+</main>
+
+<div class="dock">
+  <button type="button" id="dockBtn">
+    <span data-en="Cash to submit ▾" data-sd="جمع ڪرائڻ لاءِ ڪيش ▾">Cash to submit ▾</span>
+    <b id="dockCash" dir="auto">Rs. 0.00</b>
+  </button>
+</div>
+
+<div class="toast" id="toast" role="status" hidden></div>
+
+<div class="overlay" id="overlay" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="confirmText">
+    <p id="confirmText" data-en="Reset all daily entries? Fuel rates will remain saved." data-sd="سڀ روزاني داخلا صاف ڪجن؟ فيول جا اگهه محفوظ رهندا."></p>
+    <div class="pair">
+      <button type="button" id="confirmNo" data-en="Cancel" data-sd="رد ڪريو">Cancel</button>
+      <button type="button" id="confirmYes" data-en="Yes, reset" data-sd="ها، صاف ڪريو">Yes, reset</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="settings" hidden>
+  <form class="sheet settings" id="settingsForm" novalidate>
+    <h2 data-en="Settings" data-sd="سيٽنگون">سيٽنگون</h2>
+    <div class="field"><label for="setPump" data-en="Pump Name" data-sd="پمپ جو نالو">پمپ جو نالو</label><input id="setPump" type="text" dir="auto" maxlength="40" autocomplete="off"></div>
+    <div class="field"><label for="setOwner" data-en="پروپرائيٽر" data-sd="پروپرائيٽر">پروپرائيٽر</label><input id="setOwner" type="text" dir="auto" maxlength="40" autocomplete="off"></div>
+    <div class="field"><label for="setCashier0" data-en="Cashier 1 Name" data-sd="پهرين ڪيشيئر جو نالو">پهرين ڪيشيئر جو نالو</label><input id="setCashier0" type="text" dir="auto" maxlength="40" autocomplete="off"></div>
+    <div class="field"><label for="setCashier1" data-en="Cashier 2 Name" data-sd="ٻئي ڪيشيئر جو نالو">ٻئي ڪيشيئر جو نالو</label><input id="setCashier1" type="text" dir="auto" maxlength="40" autocomplete="off"></div>
+    <div class="field"><label for="petrolRate" data-en="Petrol Rate (Rs/L)" data-sd="پيٽرول جو اگهه (روپيا/ليٽر)">پيٽرول جو اگهه (روپيا/ليٽر)</label><input id="petrolRate" type="number" inputmode="decimal" step="any" min="0" placeholder="0.00"></div>
+    <div class="field"><label for="dieselRate" data-en="Diesel Rate (Rs/L)" data-sd="ڊيزل جو اگهه (روپيا/ليٽر)">ڊيزل جو اگهه (روپيا/ليٽر)</label><input id="dieselRate" type="number" inputmode="decimal" step="any" min="0" placeholder="0.00"></div>
+    <p class="note" style="margin-bottom:10px" data-en="Settings remain saved after daily reset." data-sd="روزاني ري سيٽ ڪرڻ کان پوءِ به سيٽنگون محفوظ رهنديون.">روزاني ري سيٽ ڪرڻ کان پوءِ به سيٽنگون محفوظ رهنديون.</p>
+    <p class="error" id="settingsError" role="alert" hidden></p>
+    <div class="pair">
+      <button type="button" id="cancelSettings" data-en="Cancel" data-sd="رد ڪريو">رد ڪريو</button>
+      <button type="submit" data-en="Save" data-sd="محفوظ ڪريو">محفوظ ڪريو</button>
+    </div>
+  </form>
+</div>
+
+<script>
+"use strict";
+
+const $ = id => document.getElementById(id);
+const DAILY_FIELDS = ["petrolOld", "petrolNew", "dieselOld", "dieselNew", "recovery", "credit", "expense"];
+const DAYS = {
+  en: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+  sd: ["آچر", "سومر", "اڱارو", "اربع", "خميس", "جمعو", "ڇنڇر"]
+};
+const MONTHS = {
+  en: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
+  sd: ["جنوري", "فيبروري", "مارچ", "اپريل", "مئي", "جون", "جولاءِ", "آگسٽ", "سيپٽمبر", "آڪٽوبر", "نومبر", "ڊسمبر"]
+};
+const DEFAULTS = { pump: "Gorchani Petroleum Service", owner: "محمد مبين ڏاھري", cashier0: "", cashier1: "", selected: "0", language: "sd", petrolRate: "", dieselRate: "" };
+
+const TEXT = {
+  invalidRates: { en: "Please enter valid petrol and diesel rates.", sd: "مهرباني ڪري پيٽرول ۽ ڊيزل جا صحيح اگهه داخل ڪريو." },
+  saved:        { en: "Settings saved.", sd: "سيٽنگون محفوظ ٿي ويون." },
+  cashier:      { en: "Cashier", sd: "ڪيشيئر" },
+  notSet:       { en: "Set rate", sd: "اگهه لکو" },
+  saveFailed:   { en: "This browser could not save the settings.", sd: "هي برائوزر سيٽنگون محفوظ نه ڪري سگهيو." },
+  invalid:      { en: "Invalid readings", sd: "غلط ريڊنگ" },
+  lowReading:   { en: "New reading is lower than the previous reading.", sd: "نئين ريڊنگ پراڻي ريڊنگ کان گهٽ آهي." },
+  needBoth:     { en: "Enter both previous and new readings.", sd: "پراڻي ۽ نئين ٻئي ريڊنگون داخل ڪريو." },
+  notCounted:   { en: "not included yet", sd: "اڃا شامل ناهي" },
+  petrol:       { en: "Petrol", sd: "پيٽرول" },
+  diesel:       { en: "Diesel", sd: "ڊيزل" },
+  needRate:     { en: "Rate is missing, so the amount is Rs. 0.", sd: "اگهه داخل ٿيل ناهي، تنهنڪري رقم 0 آهي." }
+};
+
+/* ---------- Saved settings (never touched by the daily reset) ---------- */
+const settings = { ...DEFAULTS };
+for (const key in DEFAULTS) {
+  try { settings[key] = localStorage.getItem(key) || DEFAULTS[key]; } catch (e) { /* storage blocked */ }
+}
+function store(key, value) {
+  settings[key] = value;
+  try { localStorage.setItem(key, value); return true; } catch (e) { return false; }
+}
+let currentLanguage = settings.language === "en" ? "en" : "sd";
+const t = key => TEXT[key][currentLanguage];
+
+/* ---------- Welcome screen ---------- */
+const closeSplash = () => $("splash").classList.add("done");
+$("enterBtn").addEventListener("click", closeSplash);
+setTimeout(closeSplash, 6000);
+
+/* ---------- Language ---------- */
+function applyLanguage() {
+  document.querySelectorAll("[data-en]").forEach(el => {
+    el.textContent = el.getAttribute("data-" + currentLanguage);
+  });
+  document.documentElement.lang = currentLanguage;
+  document.documentElement.dir = currentLanguage === "sd" ? "rtl" : "ltr";
+  $("langButton").textContent = currentLanguage === "en" ? "سنڌي" : "English";
+  render();
+}
+function toggleLanguage() {
+  currentLanguage = currentLanguage === "en" ? "sd" : "en";
+  store("language", currentLanguage);
+  applyLanguage();
+}
+
+/* ---------- Dashboard ---------- */
+const cashierName = i => settings["cashier" + i] || t("cashier") + " " + (i + 1);
+function render() {
+  document.querySelectorAll("[data-pump]").forEach(el => { el.textContent = settings.pump; });
+  document.querySelectorAll("[data-owner]").forEach(el => { el.textContent = settings.owner; });
+  $("showPetrolRate").textContent = settings.petrolRate ? money(Number(settings.petrolRate)) : t("notSet");
+  $("showDieselRate").textContent = settings.dieselRate ? money(Number(settings.dieselRate)) : t("notSet");
+  const selected = settings.selected === "1" ? 1 : 0;
+  [0, 1].forEach(i => {
+    $("cashier" + i).textContent = cashierName(i);
+    $("cashier" + i).setAttribute("aria-pressed", String(i === selected));
+  });
+  $("submittedBy").textContent = cashierName(selected);
+  tick();
+  calculate();
+}
+function tick() {
+  const now = new Date();
+  const two = n => String(n).padStart(2, "0");
+  const date = DAYS[currentLanguage][now.getDay()] + (currentLanguage === "sd" ? "، " : ", ") + now.getDate() + " " + MONTHS[currentLanguage][now.getMonth()] + " " + now.getFullYear();
+  $("today").textContent = date;
+  $("resultDate").textContent = date;
+  $("time").textContent = two(now.getHours() % 12 || 12) + ":" + two(now.getMinutes()) + (now.getHours() < 12 ? " AM" : " PM");
+}
+
+/* ---------- Helpers ---------- */
+const val = id => Number($(id).value) || 0;
+const money = amount => "Rs. " + amount.toLocaleString("en-PK", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const litresText = litres => litres.toFixed(2) + " L";
+const show = (id, text) => { $(id).textContent = text; };
+
+let toastTimer;
+function toast(message, isError) {
+  const el = $("toast");
+  el.textContent = message;
+  el.classList.toggle("error", !!isError);
+  el.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.hidden = true; }, 2800);
+}
+
+/* ---------- Calculation ---------- */
+let lastTyped = 0, typingTimer;
+function onReadingTyped() {
+  lastTyped = Date.now();
+  clearTimeout(typingTimer);
+  typingTimer = setTimeout(calculate, 1600); /* judge the reading after a short pause */
+  calculate();
+}
+
+function readPump(fuel) {
+  const oldText = $(fuel + "Old").value;
+  const newText = $(fuel + "New").value;
+  /* A pump counts only when both readings are in. While the new reading is still
+     being typed (fewer digits than the previous one), it is not judged yet. */
+  const typing = Date.now() - lastTyped < 1500 && document.activeElement === $(fuel + "New") && Number(newText) < Number(oldText)
+    && String(Math.trunc(Number(newText))).length < String(Math.trunc(Number(oldText))).length;
+  const ready = oldText !== "" && newText !== "" && !typing;
+  const incomplete = !ready && (oldText !== "" || newText !== "");
+  const previous = ready ? val(fuel + "Old") : 0;
+  const current = ready ? val(fuel + "New") : 0;
+  const rate = Number(settings[fuel + "Rate"]) || 0;
+  const valid = current >= previous && previous >= 0 && current >= 0 && rate >= 0;
+  const litres = current - previous;
+  const amount = litres * rate;
+
+  let message = "";
+  if (incomplete) message = t("needBoth");
+  else if (current < previous) message = t("lowReading");
+  else if (!valid) message = t("invalid");
+  else if (litres > 0 && rate === 0) message = t("needRate");
+
+  $(fuel + "Msg").textContent = message;
+  $(fuel + "Msg").hidden = !message;
+  $(fuel + "Msg").classList.toggle("hint", incomplete);
+  $(fuel + "New").classList.toggle("bad", current < previous);
+
+  show(fuel + "Litres", valid ? litresText(litres) : "—");
+  show(fuel + "Amount", valid ? money(amount) : "—");
+  return { valid, litres, amount, incomplete };
+}
+
+function saveEntries() {
+  const entries = {};
+  DAILY_FIELDS.forEach(id => { entries[id] = $(id).value; });
+  try { localStorage.setItem("dailyEntries", JSON.stringify(entries)); } catch (e) { /* storage blocked */ }
+}
+function loadEntries() {
+  try {
+    const entries = JSON.parse(localStorage.getItem("dailyEntries")) || {};
+    DAILY_FIELDS.forEach(id => { $(id).value = entries[id] || ""; });
+  } catch (e) { /* nothing saved */ }
+}
+
+function calculate() {
+  const petrol = readPump("petrol");
+  const diesel = readPump("diesel");
+
+  const recovery = val("recovery");
+  const credit = val("credit");
+  const expense = val("expense");
+
+  DAILY_FIELDS.filter(id => !id.endsWith("New")).forEach(id => $(id).classList.toggle("bad", val(id) < 0));
+
+  const valid = petrol.valid && diesel.valid && recovery >= 0 && credit >= 0 && expense >= 0;
+  const totalSales = petrol.amount + diesel.amount;
+  const finalCash = totalSales + recovery - credit - expense;
+
+  show("sumPetrolLitres", petrol.valid ? litresText(petrol.litres) : "—");
+  show("sumDieselLitres", diesel.valid ? litresText(diesel.litres) : "—");
+  show("totalSales", petrol.valid && diesel.valid ? money(totalSales) : "—");
+  show("recoveryResult", recovery >= 0 ? money(recovery) : "—");
+  show("creditResult", credit >= 0 ? money(credit) : "—");
+  show("expenseResult", expense >= 0 ? money(expense) : "—");
+
+  const result = valid ? money(finalCash) : t("invalid");
+  show("finalCash", result);
+  const missing = [["petrol", petrol], ["diesel", diesel]].filter(x => x[1].incomplete).map(x => t(x[0]));
+  $("pending").textContent = missing.join(" + ") + ": " + t("notCounted");
+  $("pending").hidden = !missing.length;
+  show("dockCash", result);
+}
+
+/* ---------- Settings ---------- */
+const SETTING_INPUTS = { pump: "setPump", owner: "setOwner", cashier0: "setCashier0", cashier1: "setCashier1", petrolRate: "petrolRate", dieselRate: "dieselRate" };
+
+function openSettings() {
+  for (const key in SETTING_INPUTS) $(SETTING_INPUTS[key]).value = settings[key];
+  $("settingsError").hidden = true;
+  $("settings").hidden = false;
+}
+const closeSettings = () => { $("settings").hidden = true; };
+
+function saveSettings(event) {
+  event.preventDefault();
+  const p = $("petrolRate").value;
+  const d = $("dieselRate").value;
+  /* Rates may stay empty only if none were ever entered. */
+  const untouched = p === "" && d === "" && !settings.petrolRate && !settings.dieselRate;
+  if (!untouched && (p === "" || d === "" || Number(p) <= 0 || Number(d) <= 0)) {
+    $("settingsError").textContent = t("invalidRates");
+    $("settingsError").hidden = false;
+    return;
+  }
+  let ok = true;
+  for (const key in SETTING_INPUTS) {
+    const value = $(SETTING_INPUTS[key]).value.trim() || DEFAULTS[key];
+    ok = store(key, value) && ok;
+  }
+  closeSettings();
+  render();
+  toast(t(ok ? "saved" : "saveFailed"), !ok);
+}
+
+/* ---------- Reset ---------- */
+function resetDaily() {
+  DAILY_FIELDS.forEach(id => { $(id).value = ""; });
+  saveEntries();
+  calculate();
+  $("overlay").hidden = true;
+}
+
+/* ---------- Events ---------- */
+$("langButton").addEventListener("click", toggleLanguage);
+$("settingsBtn").addEventListener("click", openSettings);
+document.querySelectorAll("[data-open]").forEach(el => el.addEventListener("click", openSettings));
+$("cancelSettings").addEventListener("click", closeSettings);
+$("settingsForm").addEventListener("submit", saveSettings);
+[0, 1].forEach(i => $("cashier" + i).addEventListener("click", () => { store("selected", String(i)); render(); }));
+$("resetBtn").addEventListener("click", () => { $("overlay").hidden = false; });
+$("confirmNo").addEventListener("click", () => { $("overlay").hidden = true; });
+$("confirmYes").addEventListener("click", resetDaily);
+$("dockBtn").addEventListener("click", () => $("summary").scrollIntoView({ behavior: "smooth", block: "center" }));
+DAILY_FIELDS.forEach(id => $(id).addEventListener("input", id.endsWith("New") ? onReadingTyped : calculate));
+["petrolNew", "dieselNew"].forEach(id => $(id).addEventListener("blur", calculate));
+
+DAILY_FIELDS.forEach(id => $(id).addEventListener("input", saveEntries));
+loadEntries();
+applyLanguage();
+setInterval(tick, 1000);
+
+/* ---------- Offline support ---------- */
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("sw.js").catch(() => { /* needs https or localhost */ });
+}
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
+</script>
+</body>
+</html>
